@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register – Auth System</title>
+  <link rel="stylesheet" href="css/auth-style.css"/>
+</head>
+<body class="auth-page">
+
+  <div class="auth-card">
+
+    <div class="auth-logo">📝</div>
+    <h2>Create Account</h2>
+    <p class="auth-subtitle">Register to get started</p>
+
+    <!-- Error messages -->
+    <div id="msgBox"></div>
+
+    <form action="RegisterServlet" method="POST" id="registerForm">
+
+      <div class="form-group">
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" name="fullName"
+               placeholder="e.g. Bale Subba Raju" required autofocus/>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email"
+               placeholder="e.g. subba@email.com" required/>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="password" name="password"
+                 placeholder="Minimum 6 characters" required minlength="6"/>
+          <span class="toggle-pw" onclick="togglePassword('password')">👁</span>
+        </div>
+        <!-- Password strength bar -->
+        <div class="strength-bar">
+          <div id="strengthFill"></div>
+        </div>
+        <small id="strengthText"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="password-wrap">
+          <input type="password" id="confirmPassword" name="confirmPassword"
+                 placeholder="Re-enter your password" required/>
+          <span class="toggle-pw" onclick="togglePassword('confirmPassword')">👁</span>
+        </div>
+        <small id="matchText"></small>
+      </div>
+
+      <button type="submit" class="btn-auth">Create Account →</button>
+
+    </form>
+
+    <p class="auth-switch">
+      Already have an account?
+      <a href="login.html">Sign in here</a>
+    </p>
+
+  </div>
+
+  <script>
+    // Show error messages from URL params
+    const params = new URLSearchParams(window.location.search);
+    const box    = document.getElementById('msgBox');
+    const errors = {
+      empty:    '❌ Please fill in all fields.',
+      mismatch: '❌ Passwords do not match.',
+      short:    '❌ Password must be at least 6 characters.',
+      exists:   '❌ This email is already registered.',
+      failed:   '❌ Registration failed. Please try again.',
+    };
+    if (params.get('error') && errors[params.get('error')]) {
+      box.innerHTML = `<div class="msg error">${errors[params.get('error')]}</div>`;
+    }
+
+    // Toggle password visibility
+    function togglePassword(id) {
+      const pw = document.getElementById(id);
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    }
+
+    // Password strength indicator
+    document.getElementById('password').addEventListener('input', function () {
+      const val  = this.value;
+      const fill = document.getElementById('strengthFill');
+      const text = document.getElementById('strengthText');
+      let strength = 0;
+      if (val.length >= 6)                    strength++;
+      if (/[A-Z]/.test(val))                  strength++;
+      if (/[0-9]/.test(val))                  strength++;
+      if (/[^A-Za-z0-9]/.test(val))           strength++;
+
+      const levels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+      const colors = ['', '#e53e3e', '#dd6b20', '#d69e2e', '#38a169'];
+      const widths = ['0%', '25%', '50%', '75%', '100%'];
+
+      fill.style.width      = widths[strength];
+      fill.style.background = colors[strength];
+      text.textContent      = strength > 0 ? `Strength: ${levels[strength]}` : '';
+      text.style.color      = colors[strength];
+    });
+
+    // Password match check
+    document.getElementById('confirmPassword').addEventListener('input', function () {
+      const pw      = document.getElementById('password').value;
+      const matchEl = document.getElementById('matchText');
+      if (this.value === pw) {
+        matchEl.textContent = '✅ Passwords match';
+        matchEl.style.color = '#38a169';
+      } else {
+        matchEl.textContent = '❌ Passwords do not match';
+        matchEl.style.color = '#e53e3e';
+      }
+    });
+
+    // Client-side validation before submit
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
+      const pw  = document.getElementById('password').value;
+      const cpw = document.getElementById('confirmPassword').value;
+      if (pw !== cpw) {
+        e.preventDefault();
+        box.innerHTML = '<div class="msg error">❌ Passwords do not match.</div>';
+      }
+    });
+  </script>
+
+</body>
+</html>

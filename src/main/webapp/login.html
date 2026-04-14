@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login – Auth System</title>
+  <link rel="stylesheet" href="css/auth-style.css"/>
+</head>
+<body class="auth-page">
+
+  <div class="auth-card">
+
+    <div class="auth-logo">🔐</div>
+    <h2>Welcome Back</h2>
+    <p class="auth-subtitle">Sign in to your account</p>
+
+    <!-- Success/Error Messages -->
+    <div id="msgBox"></div>
+
+    <form action="LoginServlet" method="POST" id="loginForm">
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email"
+               placeholder="Enter your email" required autofocus/>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="password" name="password"
+                 placeholder="Enter your password" required/>
+          <span class="toggle-pw" onclick="togglePassword()">👁</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-auth">Sign In →</button>
+
+    </form>
+
+    <p class="auth-switch">
+      Don't have an account?
+      <a href="register.html">Register here</a>
+    </p>
+
+  </div>
+
+  <script>
+    // Show error/success messages from URL params
+    const params = new URLSearchParams(window.location.search);
+    const box    = document.getElementById('msgBox');
+
+    if (params.get('error') === 'invalid') {
+      box.innerHTML = '<div class="msg error">❌ Invalid email or password.</div>';
+    } else if (params.get('error') === 'session') {
+      box.innerHTML = '<div class="msg warning">⚠️ Session expired. Please log in again.</div>';
+    } else if (params.get('registered') === 'true') {
+      box.innerHTML = '<div class="msg success">✅ Registered successfully! Please log in.</div>';
+    } else if (params.get('logout') === 'true') {
+      box.innerHTML = '<div class="msg success">✅ You have been logged out safely.</div>';
+    }
+
+    // Toggle password visibility
+    function togglePassword() {
+      const pw = document.getElementById('password');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    }
+  </script>
+
+</body>
+</html>
